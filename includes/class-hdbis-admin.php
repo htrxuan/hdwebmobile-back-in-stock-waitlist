@@ -23,6 +23,7 @@ class HDBIS_Admin
     {
         require_once HDBIS_PLUGIN_DIR . 'includes/class-hdbis-hub.php';
         add_filter('hdwebmobile_hub_tabs', array($this, 'register_hub_tabs'));
+        add_action('admin_post_hdbis_dismiss_review', array($this, 'dismiss_review_request'));
         add_action('admin_init', array($this, 'handle_bulk_actions'));
         add_action('admin_notices', array($this, 'render_batch_result_notice'));
         add_action('admin_enqueue_scripts', array($this, 'enqueue_admin_assets'));
@@ -54,12 +55,56 @@ class HDBIS_Admin
         return $tabs;
     }
 
+    /**
+     * Shown only inside this plugin's own panel, only after it has done its job at least once,
+     * and never again once dismissed.
+     */
+    private function render_review_request()
+    {
+        if (!get_option('hdbis_first_success') || get_option('hdbis_review_dismissed') || !current_user_can('manage_woocommerce')) {
+            return;
+        }
+        $dismiss = wp_nonce_url(admin_url('admin-post.php?action=hdbis_dismiss_review'), 'hdbis_dismiss_review');
+        ?>
+        <div class="notice notice-info inline">
+            <p><?php esc_html_e('Your waitlist has sent its first restock email. If Back In Stock & Waitlist is useful to you, an honest review on WordPress.org helps other shop owners decide.', 'hdwebmobile-back-in-stock-waitlist'); ?></p>
+            <p>
+                <a class="button button-primary" href="https://wordpress.org/support/plugin/hdwebmobile-back-in-stock-waitlist/reviews/#new-post" target="_blank" rel="noopener"><?php esc_html_e('Write a review', 'hdwebmobile-back-in-stock-waitlist'); ?></a>
+                <a class="button" href="<?php echo esc_url($dismiss); ?>"><?php esc_html_e("Don't show this again", 'hdwebmobile-back-in-stock-waitlist'); ?></a>
+            </p>
+        </div>
+        <?php
+    }
+
+    private function render_setup_help()
+    {
+        ?>
+        <p class="description">
+            <?php esc_html_e('Need help setting this up?', 'hdwebmobile-back-in-stock-waitlist'); ?>
+            <a href="https://hdwebmobile.com/pricing/" target="_blank" rel="noopener"><?php esc_html_e('Paid setup service from the plugin author', 'hdwebmobile-back-in-stock-waitlist'); ?></a>
+        </p>
+        <?php
+    }
+
+    public function dismiss_review_request()
+    {
+        if (!current_user_can('manage_woocommerce')) {
+            wp_die(esc_html__('You are not allowed to do that.', 'hdwebmobile-back-in-stock-waitlist'), 403);
+        }
+        check_admin_referer('hdbis_dismiss_review');
+        update_option('hdbis_review_dismissed', 1, false);
+        wp_safe_redirect(admin_url('admin.php?page=hdwebmobile&view=waitlist'));
+        exit;
+    }
+
     public function render_page()
     {
         require_once HDBIS_PLUGIN_DIR . 'includes/class-hdbis-admin-list-table.php';
 
         $table = new HDBIS_Admin_List_Table();
         $table->prepare_items();
+        $this->render_review_request();
+        $this->render_setup_help();
         ?>
         <p><?php esc_html_e('Let customers join a waitlist for out-of-stock products, and reliably notify them when restocked. Everyone waiting so far is listed below.', 'hdwebmobile-back-in-stock-waitlist'); ?></p>
         <form method="get">

@@ -77,6 +77,11 @@ class HDBIS_Notifier
 
         HDBIS_Repository::mark_notified($notified_ids);
 
+        // Lets the settings screen know the waitlist has worked; stays on this site.
+        if ($notified_ids && !get_option('hdbis_first_success')) {
+            update_option('hdbis_first_success', time(), false);
+        }
+
         return array(
             'attempted' => count($candidates),
             'notified'  => count($notified_ids),
