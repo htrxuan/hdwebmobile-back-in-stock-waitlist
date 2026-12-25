@@ -1,16 +1,16 @@
-=== HDWebmobile Back In Stock & Waitlist ===
+=== Back in Stock Notifications & Waitlist for WooCommerce – HDWebmobile ===
 Contributors: htrxuan
 Donate link: https://paypal.me/htrxuan/20
 Tags: back in stock, waitlist, stock notifier, out of stock, restock alert
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.6
+Stable tag: 1.0.7
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Add a Notify Me waitlist form to out-of-stock products and reliably email subscribers the moment inventory is restocked via Action Scheduler.
+Add a Notify Me form to out-of-stock products and email shoppers automatically when the item is back.
 
 == Description ==
 
@@ -92,6 +92,9 @@ Every notification email includes a one-click unsubscribe link that needs no log
 3. The WooCommerce > Waitlist admin screen — signups move from "Waiting" to "Notified" once the restock email goes out.
 
 == Changelog ==
+
+= 1.0.7 =
+* Clearer plugin name and short description. No functional changes.
 
 = 1.0.6 =
 * New: an optional "Look up on WordPress.org" button on the WooCommerce > HDWebmobile page. When an administrator turns it on, newly released HDWebmobile plugins can be installed from that page. It is off by default; see External services in this readme.

@@ -1,10 +1,10 @@
 <?php
 
 /**
- * Plugin Name: HDWebmobile Back In Stock & Waitlist
+ * Plugin Name: Back in Stock Notifications & Waitlist for WooCommerce – HDWebmobile
  * Plugin URI: https://hdwebmobile.com/plugins/hdwebmobile-back-in-stock-waitlist/
  * Description: Let customers join a waitlist for out-of-stock products and variations, and reliably notify them when restocked.
- * Version: 1.0.6
+ * Version: 1.0.7
  * Author: htrxuan - Han Tran
  * Author URI: https://hdwebmobile.com/
  * License: GPLv2 or later
@@ -23,7 +23,7 @@ if (!defined('ABSPATH')) {
 }
 
 // Define Constants
-define('HDBIS_VERSION', '1.0.6');
+define('HDBIS_VERSION', '1.0.7');
 define('HDBIS_DB_VERSION', '1.0.0');
 define('HDBIS_PLUGIN_FILE', __FILE__);
 define('HDBIS_PLUGIN_DIR', plugin_dir_path(__FILE__));
