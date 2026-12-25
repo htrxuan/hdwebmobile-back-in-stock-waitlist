@@ -126,6 +126,18 @@ class HDBIS_Repository
         ));
     }
 
+    /** @return int[] Variations of a product that have someone waiting. */
+    public static function get_waiting_variation_ids($product_id)
+    {
+        global $wpdb;
+
+        return array_map('intval', $wpdb->get_col($wpdb->prepare(
+            "SELECT DISTINCT variation_id FROM %i WHERE product_id = %d AND variation_id > 0 AND status = 'waiting'",
+            self::get_table_name(),
+            $product_id
+        )));
+    }
+
     public static function count_waiting($product_id, $variation_id)
     {
         global $wpdb;

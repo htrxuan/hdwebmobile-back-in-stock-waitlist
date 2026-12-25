@@ -21,7 +21,17 @@ class HDBIS_Notifier
 
     private function __construct()
     {
-        add_action('hdbis_process_restock', array($this, 'process_restock_batch'), 10, 2);
+        add_action('hdbis_process_restock', array($this, 'handle_scheduled_restock'), 10, 2);
+    }
+
+    /** Background job: the item may have sold out again since it was queued. */
+    public function handle_scheduled_restock($product_id, $variation_id = 0)
+    {
+        $product = wc_get_product($variation_id ?: $product_id);
+
+        if ($product && $product->is_in_stock()) {
+            $this->process_restock_batch($product_id, $variation_id);
+        }
     }
 
     /**

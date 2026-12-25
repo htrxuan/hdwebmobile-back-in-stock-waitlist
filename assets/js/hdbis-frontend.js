@@ -9,6 +9,8 @@
 		var $message = $form.find('.hdbis-notify-form__message');
 		var $submit = $form.find('.hdbis-notify-form__submit');
 
+		var sentFor = $form.find('input[name="variation_id"]').val();
+
 		$message.text('');
 		$submit.prop('disabled', true);
 
@@ -20,6 +22,10 @@
 			email: $form.find('input[name="email"]').val(),
 			name: $form.find('input[name="name"]').val(),
 		}).done(function (response) {
+			if ($form.find('input[name="variation_id"]').val() !== sentFor) {
+				$submit.prop('disabled', false);
+				return;
+			}
 			if (response && response.success) {
 				$message.text(hdbisParams.i18n.success);
 				$form.find('input, button').prop('disabled', true);
@@ -39,15 +45,27 @@
 		submitForm($(this));
 	});
 
+	// The sign-up box sits after the add-to-cart form, so match the two by product id.
+	function wrapFor(form) {
+		return $('.hdbis-notify-form-wrap[data-product_id="' + $(form).data('product_id') + '"]');
+	}
+
 	// Reuse WooCommerce's own variation selection state -- no custom logic here.
 	$('.variations_form').on('found_variation', function (e, variation) {
-		var $wrap = $(this).find('.hdbis-notify-form-wrap');
+		var $wrap = wrapFor(this);
 		if (!$wrap.length) {
 			return;
 		}
 
 		if (!variation.is_in_stock) {
-			$wrap.find('input[name="variation_id"]').val(variation.variation_id);
+			var $id = $wrap.find('input[name="variation_id"]');
+
+			// A different variation gets a fresh form, keeping what was typed.
+			if (String($id.val()) !== String(variation.variation_id)) {
+				$id.val(variation.variation_id);
+				$wrap.find('input, button').prop('disabled', false);
+				$wrap.find('.hdbis-notify-form__message').text('');
+			}
 			$wrap.show();
 		} else {
 			$wrap.hide();
@@ -55,7 +73,7 @@
 	});
 
 	$('.variations_form').on('reset_data', function () {
-		$(this).find('.hdbis-notify-form-wrap').hide();
+		wrapFor(this).hide();
 	});
 
 })(jQuery);

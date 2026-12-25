@@ -23,7 +23,8 @@ class HDBIS_Frontend
     {
         add_action('wp_enqueue_scripts', array($this, 'maybe_enqueue_assets'));
         add_action('woocommerce_simple_add_to_cart', array($this, 'render_simple_notify_form'), 35);
-        add_action('woocommerce_after_single_variation', array($this, 'render_variation_notify_container'), 5);
+        // Outside the add-to-cart form: browsers drop a form nested inside another one.
+        add_action('woocommerce_after_add_to_cart_form', array($this, 'render_variation_notify_container'), 5);
     }
 
     public function maybe_enqueue_assets()
@@ -73,11 +74,11 @@ class HDBIS_Frontend
     {
         global $product;
 
-        if (!$product instanceof \WC_Product) {
+        if (!$product instanceof \WC_Product_Variable) {
             return;
         }
 
-        echo '<div class="hdbis-notify-form-wrap" style="display:none;">';
+        echo '<div class="hdbis-notify-form-wrap" data-product_id="' . esc_attr($product->get_id()) . '" style="display:none;">';
         echo $this->get_notify_form_markup($product->get_id(), 0); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
         echo '</div>';
     }

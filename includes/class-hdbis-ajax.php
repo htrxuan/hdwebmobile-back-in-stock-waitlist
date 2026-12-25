@@ -40,6 +40,10 @@ class HDBIS_Ajax
 
         $target = wc_get_product($variation_id ?: $product_id);
 
+        if ($target && $variation_id && $target->get_parent_id() !== $product_id) {
+            wp_send_json_error(array('message' => __('Something went wrong. Please try again.', 'hdwebmobile-back-in-stock-waitlist')));
+        }
+
         if (!$target || $target->is_in_stock()) {
             wp_send_json_error(array('message' => __('This item is already in stock.', 'hdwebmobile-back-in-stock-waitlist')));
         }
