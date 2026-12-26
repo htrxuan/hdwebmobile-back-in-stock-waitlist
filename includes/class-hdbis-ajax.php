@@ -25,9 +25,25 @@ class HDBIS_Ajax
         add_action('wp_ajax_nopriv_hdbis_subscribe', array($this, 'subscribe'));
     }
 
+    /** Caps sign-ups per visitor, so the form cannot be used to enter lists of other people's addresses. */
+    private static function rate_limited()
+    {
+        $max  = (int) apply_filters('hdbis_max_signups_per_hour', 10);
+        $ip   = class_exists('\\WC_Geolocation') ? \WC_Geolocation::get_ip_address() : (isset($_SERVER['REMOTE_ADDR']) ? sanitize_text_field(wp_unslash($_SERVER['REMOTE_ADDR'])) : '');
+        $key  = 'hdbis_rl_' . md5($ip . '|' . gmdate('YmdH'));
+        $hits = (int) get_transient($key) + 1;
+        set_transient($key, $hits, HOUR_IN_SECONDS);
+
+        return $max > 0 && $hits > $max;
+    }
+
     public function subscribe()
     {
         check_ajax_referer('hdbis_frontend_nonce', 'nonce');
+
+        if (self::rate_limited()) {
+            wp_send_json_error(array('message' => __('Too many sign-ups from this connection. Please try again later.', 'hdwebmobile-back-in-stock-waitlist')), 429);
+        }
 
         $product_id   = isset($_POST['product_id']) ? absint($_POST['product_id']) : 0;
         $variation_id = isset($_POST['variation_id']) ? absint($_POST['variation_id']) : 0;

@@ -5,7 +5,7 @@ Tags: back in stock, waitlist, stock notifier, out of stock, restock alert
 Requires at least: 6.4
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.0.9
+Stable tag: 1.0.10
 Requires Plugins: woocommerce
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -93,6 +93,9 @@ Every notification email includes a one-click unsubscribe link that needs no log
 
 == Changelog ==
 
+= 1.0.10 =
+* Security: waitlist sign-ups are now limited per visitor. Please update.
+
 = 1.0.9 =
 * Fixed: the "Notify Me" sign-up on product variations did not save. The form now sits below the add-to-cart form.
 * Fixed: restocking stock shared on a variable product now notifies the people waiting for its variations.
@@ -128,6 +131,9 @@ Every notification email includes a one-click unsubscribe link that needs no log
 * Initial release: AJAX waitlist signup for simple products and variations, Action Scheduler-driven restock notifications, fair quantity-aware batching, WC_Email integration, one-click unsubscribe, admin waitlist management screen.
 
 == Upgrade Notice ==
+
+= 1.0.10 =
+Security: waitlist sign-ups are now limited per visitor. Please update.
 
 = 1.0.9 =
 Important if you sell variable products: sign-ups for out-of-stock variations were not being saved. Please update.
